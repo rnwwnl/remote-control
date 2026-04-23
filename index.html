@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --card-bg: #1a1d2e;
+            --accent-red: #ff4757;
+            --accent-green: #2ed573;
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+        }
+
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-main); 
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .status-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            width: 85%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        h1 { font-size: 20px; margin-bottom: 25px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1.5px; }
+
+        .btn { 
+            width: 100%; 
+            padding: 18px; 
+            margin: 12px 0; 
+            border: none; 
+            border-radius: 15px; 
+            font-size: 16px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-wake { 
+            background: linear-gradient(135deg, #ff4757, #ff6b81);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .btn-ip { 
+            background: linear-gradient(135deg, #2ed573, #7bed9f);
+            color: #05331a;
+            box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+        }
+
+        .btn:active { transform: scale(0.96); opacity: 0.9; }
+
+        .footer { margin-top: 20px; font-size: 12px; color: var(--text-dim); }
+    </style>
+</head>
+<body>
+    <div class="status-card">
+        <h1>Управление Узлом</h1>
+        
+        <button class="btn btn-wake" onclick="send('wake')">
+            <span>🚀</span> ВКЛЮЧИТЬ ИГРОВОЙ ПК
+        </button>
+        
+        <button class="btn btn-ip" onclick="send('ip')">
+            <span>🌐</span> ПОЛУЧИТЬ ВНЕШНИЙ IP
+        </button>
+
+        <div class="footer">Бот запущен через Termux + Ubuntu</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.ready();
+        tg.expand(); // Разворачиваем на все окно
+
+        // Настройка цвета хедера в тон приложению
+        tg.setHeaderColor('#0f111a');
+
+        function send(cmd) {
+            // Виброотклик при нажатии (если поддерживается)
+            if (tg.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('medium');
+            }
+            tg.sendData(cmd); 
+        }
+    </script>
+</body>
+</html>
