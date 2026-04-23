@@ -8,7 +8,7 @@
         :root {
             --bg: #0d0f14;
             --card: #161922;
-            --accent: #3b82f6; /* Спокойный синий */
+            --accent: #3b82f6;
             --text: #e2e8f0;
             --dim: #64748b;
             --online: #10b981;
@@ -17,80 +17,96 @@
 
         body { 
             background: var(--bg); color: var(--text); 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-family: -apple-system, system-ui, sans-serif;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            height: 100vh; margin: 0; user-select: none;
+            height: 100vh; margin: 0;
         }
 
-        .container { width: 90%; max-width: 340px; }
+        .container { width: 85%; max-width: 320px; }
 
         .status-header {
-            background: var(--card); padding: 20px; border-radius: 20px;
-            margin-bottom: 15px; border: 1px solid #2d3748;
+            background: var(--card); padding: 20px; border-radius: 24px;
+            margin-bottom: 20px; border: 1px solid #2d3748;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
         }
 
-        .server-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }
-        .online { background: var(--online); box-shadow: 0 0 10px var(--online); }
+        .server-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         
-        .ip-box {
-            background: #000; padding: 12px; border-radius: 12px;
-            font-family: monospace; font-size: 14px; cursor: pointer;
-            border: 1px dashed var(--dim); position: relative;
+        .status-badge {
+            display: flex; align-items: center; gap: 6px;
+            font-size: 13px; font-weight: 600; padding: 4px 12px;
+            border-radius: 20px; background: rgba(255,255,255,0.05);
         }
-        .ip-box:active { background: #1a1a1a; }
+
+        .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dot.online { background: var(--online); box-shadow: 0 0 10px var(--online); }
+        .dot.offline { background: var(--offline); }
+
+        .ip-box {
+            background: rgba(0,0,0,0.3); padding: 14px; border-radius: 14px;
+            font-family: 'SF Mono', monospace; font-size: 15px; cursor: pointer;
+            border: 1px solid #2d3748; text-align: center; color: var(--accent);
+            transition: 0.2s;
+        }
+        .ip-box:active { background: var(--accent); color: white; }
 
         .btn {
-            width: 100%; padding: 18px; margin: 8px 0; border: none; border-radius: 16px;
+            width: 100%; padding: 18px; margin: 10px 0; border: none; border-radius: 18px;
             font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
+            background: var(--card); color: var(--text); border: 1px solid #2d3748;
         }
-        .btn-main { background: var(--card); color: var(--text); border: 1px solid #2d3748; }
-        .btn-main:active { background: #2d3748; transform: scale(0.98); }
-        
-        .label { font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; display: block;}
+        .btn-primary { background: var(--accent); color: white; border: none; }
+        .btn:active { transform: scale(0.97); }
+
+        .label { font-size: 11px; color: var(--dim); text-transform: uppercase; margin-bottom: 8px; display: block; text-align: center; }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="status-header">
             <div class="server-info">
-                <span style="font-size: 14px; font-weight: 500;">Ubuntu Server</span>
-                <span><span class="dot online"></span> <span id="status">В сети</span></span>
+                <span style="font-size: 16px;">Ubuntu Server</span>
+                <div class="status-badge">
+                    <div id="dot" class="dot offline"></div>
+                    <span id="status-text" style="color: var(--dim)">Опрос...</span>
+                </div>
             </div>
-            <span class="label">Текущий IP (нажми, чтобы скопировать)</span>
-            <div class="ip-box" id="ip-display" onclick="copyIp()">Загрузка...</div>
+            <span class="label">Внешний IP адрес</span>
+            <div class="ip-box" id="ip-display" onclick="copyIp()">---.---.---.---</div>
         </div>
 
-        <button class="btn btn-main" onclick="send('wake')">🚀 Разбудить игровой ПК</button>
-        <button class="btn btn-main" onclick="send('refresh')">🔄 Обновить данные</button>
+        <button class="btn btn-primary" onclick="sendAction('wake')">🚀 Разбудить игровой ПК</button>
+        <button class="btn" onclick="sendAction('refresh')">🔄 Обновить статус</button>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.ready();
+        tg.expand();
         tg.setHeaderColor('#0d0f14');
 
-        // Эмуляция получения данных при старте
-        window.onload = () => {
-            send('get_status'); // Просим бота прислать свежий IP
-        };
-
-        function send(cmd) {
-            tg.HapticFeedback.impactOccurred('light');
+        // Функция отправки команды
+        function sendAction(cmd) {
+            tg.HapticFeedback.impactOccurred('medium');
             tg.sendData(cmd);
         }
 
+        // Слушаем данные от бота через MainButton или Cloud события
+        // Но так как мы на GitHub Pages, бот будет присылать IP в сервисную строку
         function copyIp() {
             const ip = document.getElementById('ip-display').innerText;
-            if (ip !== "Загрузка...") {
+            if (ip !== "---.---.---.---") {
                 navigator.clipboard.writeText(ip);
-                tg.showAlert("IP скопирован в буфер обмена!");
+                tg.HapticFeedback.notificationOccurred('success');
+                tg.showAlert("IP скопирован!");
             }
         }
 
-        // Слушаем ответ от бота (если будем расширять функционал)
-        // Пока просто заставим бота присылать сообщение с IP в чат
+        // Это «костыль» для обновления данных на лету без бэкенда:
+        // Мы просим бота прислать данные, и как только они придут в чат, 
+        // пользователь их увидит. Чтобы данные попали ВНУТРЬ JS, нужен полноценный сервер.
+        // Пока сделаем так: при открытии просим статус.
+        window.onload = () => { sendAction('get_status'); };
     </script>
 </body>
 </html>
